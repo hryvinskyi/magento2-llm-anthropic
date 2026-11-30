@@ -1,0 +1,66 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright (c) 2026. Volodymyr Hryvinskyi. All rights reserved.
+ * Author: Volodymyr Hryvinskyi <volodymyr@hryvinskyi.com>
+ * GitHub: https://github.com/hryvinskyi
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Config:etc/system_file.xsd">
+    <system>
+        <section id="hryvinskyi_llm">
+            <group id="provider_anthropic" translate="label comment" sortOrder="120" showInDefault="1">
+                <label>Anthropic</label>
+                <comment>Writes texts and answers in JSON. Requests go to https://api.anthropic.com/v1.</comment>
+                <field id="credential" translate="label comment" type="obscure" sortOrder="10" showInDefault="1">
+                    <label>API key</label>
+                    <comment>Sent only to the endpoint it was saved for, in a request header.</comment>
+                    <backend_model>Hryvinskyi\Llm\Model\Config\Backend\Credential</backend_model>
+                </field>
+                <field id="model" translate="label comment" type="text" sortOrder="20" showInDefault="1">
+                    <label>Model</label>
+                    <comment>Leave empty for claude-haiku-5-5. Otherwise the model ID as the service lists it: letters, digits and . _ : / - only.</comment>
+                </field>
+                <field id="strong_model" translate="label comment" type="text" sortOrder="30" showInDefault="1">
+                    <label>Stronger model</label>
+                    <comment>Used by a feature set to the stronger model. Empty: the default model.</comment>
+                </field>
+                <field id="manual_prices" translate="label comment" sortOrder="60" showInDefault="1">
+                    <label>Prices you enter</label>
+                    <comment>For a model the provider's price list does not know: its input and output price in US dollars per million tokens. With them the cost of each request is counted and the monthly budget applies; without them only each feature's daily limit does.</comment>
+                    <frontend_model>Hryvinskyi\Llm\Block\Adminhtml\Form\Field\ManualPrices</frontend_model>
+                    <backend_model>Hryvinskyi\Llm\Model\Config\Backend\ManualPrices</backend_model>
+                </field>
+            </group>
+            <group id="provider_anthropic_compatible" translate="label comment" sortOrder="130" showInDefault="1">
+                <label>Anthropic-compatible endpoint</label>
+                <comment>A gateway that answers the Messages API the way https://api.anthropic.com/v1 does, at an address you choose.</comment>
+                <field id="endpoint" translate="label comment" type="text" sortOrder="10" showInDefault="1">
+                    <label>Endpoint</label>
+                    <comment><![CDATA[The service's base address, without /messages, usually ending in /v1: https://host[:port][/path], or http:// to this machine only.]]></comment>
+                    <backend_model>Hryvinskyi\Llm\Model\Config\Backend\Endpoint</backend_model>
+                </field>
+                <field id="model" translate="label comment" type="text" sortOrder="20" showInDefault="1">
+                    <label>Model</label>
+                    <comment>The model the service is asked for.</comment>
+                </field>
+                <field id="credential" translate="label comment" type="obscure" sortOrder="30" showInDefault="1">
+                    <label>API key</label>
+                    <comment>Sent only to the endpoint saved with it, in the x-api-key request header. After you change the endpoint, enter the key again.</comment>
+                    <backend_model>Hryvinskyi\Llm\Model\Config\Backend\Credential</backend_model>
+                </field>
+                <field id="strong_model" translate="label comment" type="text" sortOrder="40" showInDefault="1">
+                    <label>Stronger model</label>
+                    <comment>Used by a feature set to the stronger model. Empty: the default model.</comment>
+                </field>
+                <field id="manual_prices" translate="label comment" sortOrder="60" showInDefault="1">
+                    <label>Prices you enter</label>
+                    <comment>For a model the provider's price list does not know: its input and output price in US dollars per million tokens. With them the cost of each request is counted and the monthly budget applies; without them only each feature's daily limit does.</comment>
+                    <frontend_model>Hryvinskyi\Llm\Block\Adminhtml\Form\Field\ManualPrices</frontend_model>
+                    <backend_model>Hryvinskyi\Llm\Model\Config\Backend\ManualPrices</backend_model>
+                </field>
+            </group>
+        </section>
+    </system>
+</config>

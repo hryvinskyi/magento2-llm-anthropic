@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright (c) 2026. Volodymyr Hryvinskyi. All rights reserved.
+ * Author: Volodymyr Hryvinskyi <volodymyr@hryvinskyi.com>
+ * GitHub: https://github.com/hryvinskyi
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Store:etc/config.xsd">
+    <default>
+        <hryvinskyi_llm>
+            <!-- The platform decrypts a stored key and passes through one that comes from the environment -->
+            <provider_anthropic>
+                <credential backend_model="Hryvinskyi\Llm\Model\Config\Backend\Credential"/>
+            </provider_anthropic>
+            <provider_anthropic_compatible>
+                <credential backend_model="Hryvinskyi\Llm\Model\Config\Backend\Credential"/>
+            </provider_anthropic_compatible>
+        </hryvinskyi_llm>
+    </default>
+</config>

@@ -1,0 +1,134 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright (c) 2026. Volodymyr Hryvinskyi. All rights reserved.
+ * Author: Volodymyr Hryvinskyi <volodymyr@hryvinskyi.com>
+ * GitHub: https://github.com/hryvinskyi
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <!--
+        The two providers that speak the Messages API, as data. Their settings are the fields of the groups
+        provider_anthropic and provider_anthropic_compatible in etc/adminhtml/system.xml; the labels, the
+        presentations' descriptions and console hints and the models' descriptions are source phrases.
+
+        The hosted provider's catalogue names its current models, priced from the provider's public price list as of
+        prices_as_of: US dollars per million tokens, standard input and output, no batch or cache price. A model
+        whose price depends on the prompt's length carries the price of prompts below the provider's long-context
+        threshold: the features this store runs never send a longer prompt. A model the catalogue does not name is
+        shown as "Price not known" and may be priced in the provider's "Prices you enter" field. A compatible
+        endpoint has no catalogue: what its models cost is not known here.
+    -->
+    <type name="Hryvinskyi\Llm\Model\Provider\ProviderRegistry">
+        <arguments>
+            <argument name="providers" xsi:type="array">
+                <item name="anthropic" xsi:type="array">
+                    <item name="label" xsi:type="string">Anthropic</item>
+                    <item name="protocol" xsi:type="string">anthropic_messages</item>
+                    <item name="abilities" xsi:type="array">
+                        <item name="writing" xsi:type="string">writing</item>
+                    </item>
+                    <item name="default_endpoint" xsi:type="string">https://api.anthropic.com/v1</item>
+                    <item name="default_model" xsi:type="string">claude-haiku-5-5</item>
+                    <item name="requires_credential" xsi:type="boolean">true</item>
+                    <item name="requires_endpoint" xsi:type="boolean">false</item>
+                    <item name="presentation" xsi:type="array">
+                        <item name="description" xsi:type="string">Claude models.</item>
+                        <item name="icon" xsi:type="string">cloud</item>
+                        <item name="key_hint" xsi:type="string">sk-ant-...</item>
+                        <item name="console_hint" xsi:type="string">Create one in the Anthropic console; it needs no permission beyond using models.</item>
+                        <item name="sort_order" xsi:type="number">10</item>
+                    </item>
+                    <item name="models" xsi:type="array">
+                        <item name="claude-haiku-5-5" xsi:type="array">
+                            <item name="description" xsi:type="string">Fast and inexpensive. Fits short texts such as purposes and translations.</item>
+                            <item name="context_tokens" xsi:type="number">1000000</item>
+                            <item name="price_in" xsi:type="string">0.1</item>
+                            <item name="price_out" xsi:type="string">0.5</item>
+                            <item name="recommended" xsi:type="boolean">true</item>
+                        </item>
+                        <item name="claude-sonnet-5-5" xsi:type="array">
+                            <item name="description" xsi:type="string">Stronger writing and reasoning, for longer texts.</item>
+                            <item name="context_tokens" xsi:type="number">1000000</item>
+                            <item name="price_in" xsi:type="string">2</item>
+                            <item name="price_out" xsi:type="string">10</item>
+                        </item>
+                        <item name="claude-opus-5-5" xsi:type="array">
+                            <item name="description" xsi:type="string">The most capable. Rarely needed for what modules ask.</item>
+                            <item name="context_tokens" xsi:type="number">1000000</item>
+                            <item name="price_in" xsi:type="string">4</item>
+                            <item name="price_out" xsi:type="string">20</item>
+                        </item>
+                    </item>
+                    <item name="prices_as_of" xsi:type="string">2026-11-14</item>
+                </item>
+                <item name="anthropic_compatible" xsi:type="array">
+                    <item name="label" xsi:type="string">Anthropic-compatible endpoint</item>
+                    <item name="protocol" xsi:type="string">anthropic_messages</item>
+                    <item name="abilities" xsi:type="array">
+                        <item name="writing" xsi:type="string">writing</item>
+                    </item>
+                    <item name="default_endpoint" xsi:type="string"/>
+                    <item name="default_model" xsi:type="string"/>
+                    <item name="requires_credential" xsi:type="boolean">true</item>
+                    <item name="requires_endpoint" xsi:type="boolean">true</item>
+                    <item name="presentation" xsi:type="array">
+                        <item name="description" xsi:type="string">A service that speaks this API, or a model you host. Needs a base URL.</item>
+                        <item name="icon" xsi:type="string">dns</item>
+                        <item name="key_hint" xsi:type="string"/>
+                        <item name="console_hint" xsi:type="string">The key or token your endpoint expects.</item>
+                        <item name="sort_order" xsi:type="number">40</item>
+                    </item>
+                </item>
+            </argument>
+        </arguments>
+    </type>
+
+    <!-- The writing adapter of the Messages protocol, and its model list, which is the connection test -->
+    <type name="Hryvinskyi\Llm\Model\Protocol\ProtocolPool">
+        <arguments>
+            <argument name="writingProtocols" xsi:type="array">
+                <item name="anthropic_messages" xsi:type="object">Hryvinskyi\LlmAnthropic\Model\MessagesProtocol</item>
+            </argument>
+        </arguments>
+    </type>
+    <type name="Hryvinskyi\Llm\Model\Connection\ListingPool">
+        <arguments>
+            <argument name="listings" xsi:type="array">
+                <item name="anthropic_messages" xsi:type="object">Hryvinskyi\LlmAnthropic\Model\ModelListing</item>
+            </argument>
+        </arguments>
+    </type>
+
+    <!--
+        What differs between the providers that speak the Messages API, by provider code. The hosted service's
+        current models think before they answer and count that thinking against max_tokens, so a request at the
+        lowest effort keeps 1024 tokens of room for it beside the answer's own cap. A gateway may serve a model
+        that does not know the effort parameter, so it is sent none; it still gets the room, which only raises
+        the cap.
+    -->
+    <type name="Hryvinskyi\LlmAnthropic\Model\ProviderProfiles">
+        <arguments>
+            <argument name="profiles" xsi:type="array">
+                <item name="anthropic" xsi:type="array">
+                    <item name="effort" xsi:type="string">low</item>
+                    <item name="thinking_headroom" xsi:type="number">1024</item>
+                </item>
+                <item name="anthropic_compatible" xsi:type="array">
+                    <item name="thinking_headroom" xsi:type="number">1024</item>
+                </item>
+            </argument>
+        </arguments>
+    </type>
+
+    <!-- A configuration dump never writes a provider's key into a shared file -->
+    <type name="Magento\Config\Model\Config\TypePool">
+        <arguments>
+            <argument name="sensitive" xsi:type="array">
+                <item name="hryvinskyi_llm/provider_anthropic/credential" xsi:type="string">1</item>
+                <item name="hryvinskyi_llm/provider_anthropic_compatible/credential" xsi:type="string">1</item>
+            </argument>
+        </arguments>
+    </type>
+</config>

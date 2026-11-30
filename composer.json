@@ -1,0 +1,28 @@
+{
+    "name": "hryvinskyi/magento2-llm-anthropic",
+    "description": "Anthropic and Anthropic-compatible endpoints for hryvinskyi/magento2-llm",
+    "type": "magento2-module",
+    "version": "1.0.0",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Volodymyr Hryvinskyi",
+            "email": "volodymyr@hryvinskyi.com"
+        }
+    ],
+    "require": {
+        "php": "^8.2",
+        "hryvinskyi/magento2-llm": "^1.0",
+        "magento/framework": "*",
+        "magento/module-config": "*",
+        "psr/log": "^1.1 || ^2.0 || ^3.0"
+    },
+    "autoload": {
+        "files": [
+            "registration.php"
+        ],
+        "psr-4": {
+            "Hryvinskyi\\LlmAnthropic\\": ""
+        }
+    }
+}
