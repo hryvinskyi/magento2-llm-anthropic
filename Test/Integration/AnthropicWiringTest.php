@@ -35,7 +35,7 @@ class AnthropicWiringTest extends TestCase
 
         self::assertSame('Anthropic', $provider->getLabel());
         self::assertSame('anthropic_messages', $provider->getProtocol());
-        self::assertSame([Ability::Writing], $provider->getAbilities());
+        self::assertSame([Ability::Writing, Ability::Conversation], $provider->getAbilities());
         self::assertSame('https://api.anthropic.com/v1', $provider->getDefaultEndpoint());
         self::assertSame('claude-haiku-5-5', $provider->getDefaultModel());
         self::assertTrue($provider->requiresCredential());
@@ -48,25 +48,26 @@ class AnthropicWiringTest extends TestCase
 
         self::assertSame('Anthropic-compatible endpoint', $provider->getLabel());
         self::assertSame('anthropic_messages', $provider->getProtocol());
-        self::assertSame([Ability::Writing], $provider->getAbilities());
+        self::assertSame([Ability::Writing, Ability::Conversation], $provider->getAbilities());
         self::assertSame('', $provider->getDefaultEndpoint());
         self::assertSame('', $provider->getDefaultModel());
         self::assertTrue($provider->requiresCredential());
         self::assertTrue($provider->requiresEndpoint());
     }
 
-    public function testBothProvidersWriteAndEstimateDecisions(): void
+    public function testBothProvidersWriteConverseAndEstimateDecisions(): void
     {
         $registry = $this->service(ProviderRegistryInterface::class);
 
         foreach (['anthropic', 'anthropic_compatible'] as $code) {
             self::assertArrayHasKey($code, $registry->forAbility(Ability::Writing));
+            self::assertArrayHasKey($code, $registry->forAbility(Ability::Conversation));
             self::assertArrayNotHasKey($code, $registry->forAbility(Ability::Decision));
             self::assertArrayHasKey($code, $registry->forDecisionByEstimate());
         }
     }
 
-    public function testTheProtocolPoolAnswersTheMessagesProtocolForWritingOnly(): void
+    public function testTheWritingAndDecisionPoolResolvesTheMessagesProtocolForWriting(): void
     {
         $pool = $this->service(ProtocolPoolInterface::class);
 

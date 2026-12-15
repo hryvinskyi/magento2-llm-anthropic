@@ -13,7 +13,7 @@ format.
 
 ## Requirements and installation
 
-PHP 8.2 or higher, `hryvinskyi/magento2-llm`, `psr/log` and the platform's Config module (what `composer.json` and `etc/module.xml` declare).
+The module requires `hryvinskyi/magento2-llm` 1.1 or later in the 1.x series. The combined installation requires PHP 8.4.1 or later in the 8.x series. See [composer.json](composer.json) for the platform dependencies.
 
 ```bash
 composer require hryvinskyi/magento2-llm-anthropic
@@ -23,6 +23,8 @@ bin/magento cache:flush
 ```
 
 Then connect the provider in **System › AI Models › Setup**, or in Stores › Configuration › Hryvinskyi Extensions › AI Models. A writing provider also answers typed decisions: its model is asked for the probabilities as JSON, and the result says it is an estimate.
+
+For conversations, select the provider separately in **Stores** > **Settings** > **Configuration** > **Hryvinskyi Extensions** > **AI Models** > **Conversations**. Choose a model that supports function calls. Anthropic Messages uses `tool_use` and `tool_result` blocks linked by call ID.
 
 ## Settings paths
 
@@ -35,7 +37,7 @@ The key is stored encrypted, bound to the endpoint saved with it, and never show
 
 ## What it adds to the AI module
 
-All in the global `etc/di.xml`: the protocol `anthropic_messages` (writing) and its model listing, the providers `anthropic` and `anthropic_compatible` with the hosted provider's catalogue, and both credential paths marked sensitive.
+All in the global `etc/di.xml`: the protocol `anthropic_messages` (writing and conversations) and its model listing, the providers `anthropic` and `anthropic_compatible` with the hosted provider's catalogue, and both credential paths marked sensitive.
 
 ## Connection test: the model list
 

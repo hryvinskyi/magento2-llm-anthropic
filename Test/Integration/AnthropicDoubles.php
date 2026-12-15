@@ -29,16 +29,20 @@ use Hryvinskyi\Llm\Model\Feature\FeatureStateReader;
 use Hryvinskyi\Llm\Model\Journal\CallJournal;
 use Hryvinskyi\Llm\Model\Journal\CallListeners;
 use Hryvinskyi\Llm\Model\Maker\CallFlow;
+use Hryvinskyi\Llm\Model\Maker\Conversation;
+use Hryvinskyi\Llm\Model\Maker\ConversationCall;
 use Hryvinskyi\Llm\Model\Maker\DecisionCall;
 use Hryvinskyi\Llm\Model\Maker\DecisionMaker;
 use Hryvinskyi\Llm\Model\Maker\FailureLog;
 use Hryvinskyi\Llm\Model\Maker\TextWriter;
 use Hryvinskyi\Llm\Model\Maker\WritingCall;
+use Hryvinskyi\Llm\Model\Protocol\ConversationProtocolPool;
 use Hryvinskyi\Llm\Model\Protocol\ProtocolPool;
 use Hryvinskyi\Llm\Model\Provider\ProviderEligibility;
 use Hryvinskyi\Llm\Model\ResourceModel\Call as CallResource;
 use Hryvinskyi\Llm\Model\Settings\FeatureSettings;
 use Hryvinskyi\Llm\Model\Settings\StoredCredentials;
+use Hryvinskyi\LlmAnthropic\Model\ConversationProtocol;
 use Hryvinskyi\LlmAnthropic\Model\MessagesProtocol;
 use Magento\Framework\DB\Adapter\AdapterInterface;
 use Magento\TestFramework\Helper\Bootstrap;
@@ -63,6 +67,8 @@ trait AnthropicDoubles
      */
     private static array $holdersOfDoubles = [
         MessagesProtocol::class,
+        ConversationProtocol::class,
+        ConversationProtocolPool::class,
         ProtocolPool::class,
         ProviderEligibility::class,
         ConnectionResolver::class,
@@ -82,6 +88,8 @@ trait AnthropicDoubles
         CallListeners::class,
         FailureLog::class,
         CallFlow::class,
+        Conversation::class,
+        ConversationCall::class,
         DecisionCall::class,
         WritingCall::class,
         DecisionMaker::class,
@@ -91,7 +99,7 @@ trait AnthropicDoubles
     /**
      * Plant a recording transport, and the test feature of an ability when one is named
      *
-     * @param string $ability `writing`, `decision`, or empty for no feature
+     * @param string $ability `writing`, `decision`, `conversation`, or empty for no feature
      * @return RecordingTransport
      */
     private function plantDoubles(string $ability): RecordingTransport
@@ -100,6 +108,7 @@ trait AnthropicDoubles
         $transport = new RecordingTransport();
         $this->forgetHoldersOfDoubles();
         $objectManager->addSharedInstance($transport, HttpTransportInterface::class, true);
+        $objectManager->addSharedInstance($transport, 'HryvinskyiLlmConversationHttpTransport');
         if ($ability !== '') {
             $features = $objectManager->create(FeatureRegistry::class, ['features' => [
                 'test_feature' => $objectManager->create(Feature::class, [
@@ -125,6 +134,7 @@ trait AnthropicDoubles
     {
         $objectManager = $this->testObjectManager();
         $objectManager->removeSharedInstance(HttpTransportInterface::class, true);
+        $objectManager->removeSharedInstance('HryvinskyiLlmConversationHttpTransport');
         $objectManager->removeSharedInstance(FeatureRegistryInterface::class, true);
         $this->forgetHoldersOfDoubles();
     }

@@ -28,6 +28,7 @@
                     <item name="protocol" xsi:type="string">anthropic_messages</item>
                     <item name="abilities" xsi:type="array">
                         <item name="writing" xsi:type="string">writing</item>
+                        <item name="conversation" xsi:type="string">conversation</item>
                     </item>
                     <item name="default_endpoint" xsi:type="string">https://api.anthropic.com/v1</item>
                     <item name="default_model" xsi:type="string">claude-haiku-5-5</item>
@@ -68,6 +69,7 @@
                     <item name="protocol" xsi:type="string">anthropic_messages</item>
                     <item name="abilities" xsi:type="array">
                         <item name="writing" xsi:type="string">writing</item>
+                        <item name="conversation" xsi:type="string">conversation</item>
                     </item>
                     <item name="default_endpoint" xsi:type="string"/>
                     <item name="default_model" xsi:type="string"/>
@@ -93,6 +95,18 @@
             </argument>
         </arguments>
     </type>
+    <type name="Hryvinskyi\LlmAnthropic\Model\ConversationProtocol">
+        <arguments>
+            <argument name="transport" xsi:type="object">HryvinskyiLlmConversationHttpTransport</argument>
+        </arguments>
+    </type>
+    <type name="Hryvinskyi\Llm\Model\Protocol\ConversationProtocolPool">
+        <arguments>
+            <argument name="conversationProtocols" xsi:type="array">
+                <item name="anthropic_messages" xsi:type="object">Hryvinskyi\LlmAnthropic\Model\ConversationProtocol</item>
+            </argument>
+        </arguments>
+    </type>
     <type name="Hryvinskyi\Llm\Model\Connection\ListingPool">
         <arguments>
             <argument name="listings" xsi:type="array">
@@ -104,9 +118,9 @@
     <!--
         What differs between the providers that speak the Messages API, by provider code. The hosted service's
         current models think before they answer and count that thinking against max_tokens, so a request at the
-        lowest effort keeps 1024 tokens of room for it beside the answer's own cap. A gateway may serve a model
-        that does not know the effort parameter, so it is sent none; it still gets the room, which only raises
-        the cap.
+        lowest effort keeps 1024 tokens of room for writing beside the answer's own cap. A gateway may serve a
+        model that does not know the effort parameter, so it is sent none. Conversations use the effective turn
+        cap directly on both providers.
     -->
     <type name="Hryvinskyi\LlmAnthropic\Model\ProviderProfiles">
         <arguments>

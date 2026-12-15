@@ -5,6 +5,14 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-12-15
+
+### Added
+- Conversations with tools for `hryvinskyi/magento2-llm` 1.1: the Anthropic Messages protocol answers `ConversationInterface` turns with `tool_use` and `tool_result` blocks.
+
+### Changed
+- Requires `hryvinskyi/magento2-llm` 1.1 or later in the 1.x series.
+
 ## [1.0.0] - 2026-11-30
 
 ### Added
